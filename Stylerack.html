@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>StyleRack — Online Clothing Showcase</title>
+    <style>
+         :root {
+            --accent: #ff6b6b;
+            --bg: #0f1724;
+            --card: #111827;
+            --muted: #9aa4b2;
+            --glass: rgba(255, 255, 255, 0.04);
+        }
+        /* Reset & base */
+        
+        * {
+            box-sizing: border-box
+        }
+        
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+            background: linear-gradient(180deg, #071028 0%, #0f1724 100%);
+            color: #e6eef6
+        }
+        
+        a {
+            color: inherit
+        }
+        
+        .wrap {
+            max-width: 1200px;
+            margin: 32px auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 24px
+        }
+        
+        header {
+            grid-column: 1/-1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+        
+        h1 {
+            margin: 0;
+            font-size: 1.6rem;
+            letter-spacing: 0.2px
+        }
+        
+        .tag {
+            font-size: 0.85rem;
+            color: var(--muted)
+        }
+        /* Catalog */
+        
+        .catalog {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent);
+            padding: 18px;
+            border-radius: 14px;
+            box-shadow: 0 6px 20px rgba(2, 6, 23, 0.6);
+            min-height: 480px
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 18px
+        }
+        
+        figure {
+            margin: 0;
+            background: var(--card);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            transition: transform .22s ease, box-shadow .22s ease;
+            border: 1px solid rgba(255, 255, 255, 0.03)
+        }
+        
+        figure:hover {
+            transform: translateY(-8px) scale(1.01);
+            box-shadow: 0 12px 30px rgba(2, 6, 23, 0.6)
+        }
+        
+        .imgwrap {
+            height: 230px;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.12));
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+        
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block
+        }
+        
+        figcaption {
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px
+        }
+        
+        .title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+        
+        .title h3 {
+            margin: 0;
+            font-size: 1rem
+        }
+        
+        .price {
+            font-weight: 700
+        }
+        
+        .desc {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-top: -4px
+        }
+        
+        .actions {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+        
+        button.add {
+            flex: 1;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 0;
+            background: linear-gradient(90deg, var(--accent), #ff8a8a);
+            color: #06131a;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform .12s ease
+        }
+        
+        button.add:active {
+            transform: translateY(1px)
+        }
+        
+        button.info {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            padding: 8px 10px;
+            border-radius: 10px;
+            color: var(--muted);
+            cursor: pointer
+        }
+        /* Cart */
+        
+        .cart {
+            position: sticky;
+            top: 28px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent);
+            padding: 18px;
+            border-radius: 14px;
+            box-shadow: 0 6px 20px rgba(2, 6, 23, 0.6);
+            height: fit-content
+        }
+        
+        .cart h2 {
+            margin: 0 0 8px 0
+        }
+        
+        .empty {
+            color: var(--muted);
+            font-size: 0.95rem
+        }
+        
+        .cart-list {
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 360px;
+            overflow: auto;
+            padding-right: 6px
+        }
+        
+        .cart-item {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding: 8px;
+            border-radius: 10px;
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, 0.02)
+        }
+        
+        .mini {
+            width: 56px;
+            height: 56px;
+            border-radius: 8px;
+            overflow: hidden;
+            flex-shrink: 0
+        }
+        
+        .mini img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+        
+        .ci-meta {
+            flex: 1
+        }
+        
+        .ci-meta h4 {
+            margin: 0;
+            font-size: 0.95rem
+        }
+        
+        .ci-meta small {
+            color: var(--muted)
+        }
+        
+        .qty {
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+        
+        .qty button {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            padding: 6px 8px;
+            border-radius: 8px;
+            color: var(--muted);
+            cursor: pointer
+        }
+        
+        .total {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px dashed rgba(255, 255, 255, 0.03)
+        }
+        
+        .checkout {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            border: 0;
+            background: linear-gradient(90deg, #0096ff, #4cc9f0);
+            color: #041224;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%
+        }
+        /* responsive */
+        
+        @media (max-width:980px) {
+            .wrap {
+                grid-template-columns: 1fr;
+            }
+            .cart {
+                position: relative;
+                top: auto;
+                margin-top: 18px
+            }
+        }
+        /* little decorative */
+        
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+        
+        .logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), #ff8a8a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #06131a
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <header>
+            <div class="brand">
+                <div class="logo">SR</div>
+                <div>
+                    <h1>StyleRack</h1>
+                    <div class="tag">Curated outfits — add to your cart & watch the total update in realtime</div>
+                </div>
+            </div>
+            <div class="tag">Demo: single-file project · uses &lt;figure&gt;/&lt;figcaption&gt; · JS cart</div>
+        </header>
+
+        <section class="catalog" aria-labelledby="catalogTitle">
+            <h2 id="catalogTitle" style="margin:0 0 14px 0">Collections</h2>
+            <div class="grid" id="catalogGrid">
+                <!-- figures rendered by JavaScript -->
+            </div>
+        </section>
+
+        <aside class="cart" aria-labelledby="cartTitle">
+            <h2 id="cartTitle">Your Cart</h2>
+            <div id="cartContent">
+                <div class="empty">Your cart is empty — start adding items you like.</div>
+            </div>
+            <div class="total" id="cartTotalWrap" style="display:none">
+                <div>
+                    <div style="font-size:0.9rem;color:var(--muted)">Subtotal</div>
+                    <div style="font-weight:800;font-size:1.2rem" id="subtotal">₹0.00</div>
+                </div>
+            </div>
+            <button class="checkout" id="checkoutBtn" style="display:none">Checkout — Pay ₹<span id="checkoutPrice">0.00</span></button>
+        </aside>
+    </div>
+
+    <script>
+        // Product data (array of objects) — uses <figure> and <figcaption> when rendered
+        const products = [{
+            id: 1,
+            title: 'Denim Jacket',
+            price: 2199,
+            desc: 'Classic blue denim with embroidered detail',
+            img: 'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=800&q=60'
+        }, {
+            id: 2,
+            title: 'Casual Tee',
+            price: 799,
+            desc: 'Soft cotton tee — everyday comfort',
+            img: 'https://images.unsplash.com/photo-1585386959984-a4155226f4a1?auto=format&fit=crop&w=800&q=60'
+        }, {
+            id: 3,
+            title: 'Chino Pants',
+            price: 1499,
+            desc: 'Slim-fit chinos — smart-casual staple',
+            img: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=800&q=60'
+        }, {
+            id: 4,
+            title: 'Summer Dress',
+            price: 2599,
+            desc: 'Lightweight floral midi dress',
+            img: 'https://images.unsplash.com/photo-1520975698515-2b0f2e9bf1e5?auto=format&fit=crop&w=800&q=60'
+        }, {
+            id: 5,
+            title: 'Sneakers',
+            price: 3499,
+            desc: 'Comfort-first everyday sneakers',
+            img: 'https://images.unsplash.com/photo-1528701800484-9d88c6d54493?auto=format&fit=crop&w=800&q=60'
+        }, {
+            id: 6,
+            title: 'Wool Scarf',
+            price: 599,
+            desc: 'Cozy scarf — winter essential',
+            img: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=800&q=60'
+        }];
+
+        // Cart array holds items {id, qty, product}
+        const cart = [];
+
+        const catalogGrid = document.getElementById('catalogGrid');
+        const cartContent = document.getElementById('cartContent');
+        const subtotalEl = document.getElementById('subtotal');
+        const cartTotalWrap = document.getElementById('cartTotalWrap');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+        const checkoutPrice = document.getElementById('checkoutPrice');
+
+        function formatCurrency(amount) {
+            return '₹' + amount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        // Render catalog using <figure> and <figcaption>
+        function renderCatalog() {
+            catalogGrid.innerHTML = '';
+            products.forEach(p => {
+                const figure = document.createElement('figure');
+                figure.innerHTML = `
+          <div class="imgwrap" aria-hidden="true"><img src="${p.img}" alt="${p.title}"></div>
+          <figcaption>
+            <div class="title">
+              <h3>${p.title}</h3>
+              <div class="price">${formatCurrency(p.price)}</div>
+            </div>
+            <div class="desc">${p.desc}</div>
+            <div class="actions">
+              <button class="add" data-id="${p.id}">Add to cart</button>
+              <button class="info" data-id="${p.id}">View</button>
+            </div>
+          </figcaption>
+        `;
+                catalogGrid.appendChild(figure);
+            });
+
+            // hook up add-to-cart buttons
+            document.querySelectorAll('button.add').forEach(btn => btn.addEventListener('click', (e) => {
+                const id = Number(e.currentTarget.dataset.id);
+                addToCart(id);
+            }));
+
+            // view details (simple modal-like behaviour)
+            document.querySelectorAll('button.info').forEach(btn => btn.addEventListener('click', (e) => {
+                const id = Number(e.currentTarget.dataset.id);
+                const p = products.find(x => x.id === id);
+                if (!p) return;
+                alert(`${p.title}\n\n${p.desc}\nPrice: ${formatCurrency(p.price)}`);
+            }));
+        }
+
+        function addToCart(productId) {
+            const existing = cart.find(c => c.id === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                const product = products.find(p => p.id === productId);
+                cart.push({
+                    id: productId,
+                    qty: 1,
+                    product
+                });
+            }
+            renderCart();
+        }
+
+        function removeFromCart(productId) {
+            const idx = cart.findIndex(c => c.id === productId);
+            if (idx > -1) {
+                cart.splice(idx, 1);
+            }
+            renderCart();
+        }
+
+        function changeQty(productId, delta) {
+            const item = cart.find(c => c.id === productId);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty < 1) removeFromCart(productId);
+            renderCart();
+        }
+
+        function calculateTotal() {
+            return cart.reduce((sum, item) => sum + item.product.price * item.qty, 0);
+        }
+
+        function renderCart() {
+            if (cart.length === 0) {
+                cartContent.innerHTML = '<div class="empty">Your cart is empty — start adding items you like.</div>';
+                cartTotalWrap.style.display = 'none';
+                checkoutBtn.style.display = 'none';
+                return;
+            }
+
+            cartContent.innerHTML = '';
+            cart.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'cart-item';
+                el.innerHTML = `
+          <div class="mini"><img src="${item.product.img}" alt="${item.product.title}"></div>
+          <div class="ci-meta">
+            <h4>${item.product.title}</h4>
+            <small>${formatCurrency(item.product.price)} · ${item.product.desc}</small>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+            <div class="qty">
+              <button data-id="${item.id}" class="dec">-</button>
+              <div style="min-width:26px;text-align:center">${item.qty}</div>
+              <button data-id="${item.id}" class="inc">+</button>
+            </div>
+            <button data-id="${item.id}" class="remove" style="background:transparent;border:0;color:var(--muted);font-size:0.85rem;cursor:pointer">Remove</button>
+          </div>
+        `;
+                cartContent.appendChild(el);
+            });
+
+            // attach handlers
+            document.querySelectorAll('.inc').forEach(b => b.addEventListener('click', e => changeQty(Number(e.currentTarget.dataset.id), 1)));
+            document.querySelectorAll('.dec').forEach(b => b.addEventListener('click', e => changeQty(Number(e.currentTarget.dataset.id), -1)));
+            document.querySelectorAll('.remove').forEach(b => b.addEventListener('click', e => removeFromCart(Number(e.currentTarget.dataset.id))));
+
+            const total = calculateTotal();
+            subtotalEl.textContent = formatCurrency(total);
+            checkoutPrice.textContent = total.toFixed(2);
+            cartTotalWrap.style.display = 'flex';
+            checkoutBtn.style.display = 'block';
+        }
+
+        // simple checkout flow (demo)
+        checkoutBtn.addEventListener('click', () => {
+            const total = calculateTotal();
+            if (total === 0) return;
+            alert('Checkout — total: ' + formatCurrency(total) + '\n\nThis is a demo. Integrate a real payment gateway to enable payments.');
+        });
+
+        // initial render
+        renderCatalog();
+        renderCart();
+    </script>
+</body>
+
+</html>
